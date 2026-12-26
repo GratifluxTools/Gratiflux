@@ -1,0 +1,53 @@
+# Reconstruction imagined from tool/crd/index.php -- not the original file.
+# Confirmed by the PHP: workflow_dispatch with no inputs, and a PowerShell
+# authCode variable assignment in double quotes.
+# Guessed: workflow name, PIN, install steps, keep-alive length/method.
+
+name: RDP6
+
+on:
+  workflow_dispatch:
+
+jobs:
+  crd:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Install Chrome and Chrome Remote Desktop host
+        shell: pwsh
+        run: |
+          Invoke-WebRequest `
+            -Uri "https://dl.google.com/edgedl/chrome-remote-desktop/chromeremotedesktophost.msi" `
+            -OutFile "$env:TEMP\chromeremotedesktophost.msi"
+          Start-Process msiexec.exe `
+            -ArgumentList "/i `"$env:TEMP\chromeremotedesktophost.msi`" /quiet /norestart" `
+            -Wait
+
+          Invoke-WebRequest `
+            -Uri "https://dl.google.com/chrome/install/latest/chrome_installer.exe" `
+            -OutFile "$env:TEMP\chrome_installer.exe"
+          Start-Process "$env:TEMP\chrome_installer.exe" `
+            -ArgumentList "/silent /install" `
+            -Wait
+
+      - name: Register Chrome Remote Desktop host
+        shell: pwsh
+        run: |
+          $authCode = "4/0Aci98E..."
+          $pin = "123456"
+
+          & "${Env:PROGRAMFILES(X86)}\Google\Chrome Remote Desktop\CurrentVersion\remoting_start_host.exe" `
+            --code="$authCode" `
+            --redirect-url="https://remotedesktop.google.com/_/oauthredirect" `
+            --name=$Env:COMPUTERNAME `
+            --pin="$pin"
+
+      - name: Keep session alive
+        shell: pwsh
+        run: |
+          $deadline = (Get-Date).AddMinutes(350)
+          while ((Get-Date) -lt $deadline) {
+            Write-Host "CRD session is running: $(Get-Date -Format o)"
+            Start-Sleep -Seconds 60
+          }
