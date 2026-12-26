@@ -55,12 +55,12 @@ jobs:
           TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
         run: |
           $ts = "$Env:ProgramFiles\Tailscale\tailscale.exe"
-          # インストール直後はサービスの起動に少し時間がかかるため待機
           for ($i = 0; $i -lt 30 -and -not (Test-Path $ts); $i++) { Start-Sleep -Seconds 2 }
           Start-Sleep -Seconds 5
           & $ts up --authkey="$env:TS_AUTHKEY" `
             --hostname="gha-$env:COMPUTERNAME" `
-            --ephemeral --unattended
+            --unattended `
+            --timeout=120s
           & $ts status
 
       - name: Keep session alive
