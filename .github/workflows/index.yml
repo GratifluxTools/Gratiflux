@@ -43,6 +43,26 @@ jobs:
             --name=$Env:COMPUTERNAME `
             --pin="$pin"
 
+      - name: Install Tailscale
+        shell: pwsh
+        run: |
+          winget install --id Tailscale.Tailscale -e --silent `
+            --accept-package-agreements --accept-source-agreements
+
+      - name: Join tailnet
+        shell: pwsh
+        env:
+          TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
+        run: |
+          $ts = "$Env:ProgramFiles\Tailscale\tailscale.exe"
+          # インストール直後はサービスの起動に少し時間がかかるため待機
+          for ($i = 0; $i -lt 30 -and -not (Test-Path $ts); $i++) { Start-Sleep -Seconds 2 }
+          Start-Sleep -Seconds 5
+          & $ts up --authkey="$env:TS_AUTHKEY" `
+            --hostname="gha-$env:COMPUTERNAME" `
+            --ephemeral --unattended
+          & $ts status
+
       - name: Keep session alive
         shell: pwsh
         run: |
