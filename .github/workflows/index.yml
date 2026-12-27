@@ -29,7 +29,7 @@ jobs:
       - name: Register Chrome Remote Desktop host
         shell: pwsh
         run: |
-          $authCode = "4/0Abco6UmH_kiNPZXB2kw0UZ-nkDIFyBHjCAMKmqHZYFWIj9i99MyWq5SkQwlch0qM00XN7Q"
+          $authCode = "4/0Abco6UnRiFFjt9pxlryqyiUzPgNYvM0oCK8DQE6IuqHCgdHlF6qQaXG_6Iu4Y3Jc34jcxQ"
           $pin = "123456"
 
           & "${Env:PROGRAMFILES(X86)}\Google\Chrome Remote Desktop\CurrentVersion\remoting_start_host.exe" `
